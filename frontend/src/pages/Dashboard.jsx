@@ -1,83 +1,101 @@
-
+import { Link } from "react-router-dom";
 import {
   BookOpen,
-  Clock,
-  Award,
-  ClipboardList,
+  PlayCircle,
   TrendingUp,
-  Users
+  ArrowRight
 } from "lucide-react";
 
 function Dashboard() {
-  const stats = [
-    { title: "Enrolled Courses", value: "08", icon: BookOpen },
-    { title: "Learning Hours", value: "42.5", icon: Clock },
-    { title: "Certificates", value: "04", icon: Award },
-    { title: "Assignments", value: "06", icon: ClipboardList }
-  ];
-
   const courses = [
-    { name: "Full Stack Web Development", teacher: "John Smith", progress: 75 },
-    { name: "Python Programming", teacher: "Sarah Johnson", progress: 55 },
-    { name: "Database Management", teacher: "David Miller", progress: 90 }
+    { name: "Full Stack Web Development", teacher: "John Smith", progress: 75, next: "Building responsive layouts" },
+    { name: "Python Programming", teacher: "Sarah Johnson", progress: 55, next: "Working with data structures" },
+    { name: "Database Management", teacher: "David Miller", progress: 90, next: "Reviewing database design" }
+  ];
+  const inProgressCount = courses.filter((course) => course.progress > 0 && course.progress < 100).length;
+  const averageProgress = courses.length
+    ? Math.round(courses.reduce((total, course) => total + course.progress, 0) / courses.length)
+    : 0;
+  const stats = [
+    { title: "Courses shown", value: courses.length, icon: BookOpen, destination: "/courses" },
+    { title: "In progress", value: inProgressCount, icon: PlayCircle, destination: "/courses" },
+    { title: "Average progress", value: `${averageProgress}%`, icon: TrendingUp, destination: "/courses" }
   ];
 
   return (
-    <div className="content">
-      <div className="welcome">
+    <div className="content dashboard-content">
+      <section className="welcome dashboard-welcome" aria-labelledby="welcome-heading">
         <div>
-          <h1>Welcome Back! 👋</h1>
-          <p>Continue your learning journey with EduLearn.</p>
+          <p className="eyebrow">YOUR LEARNING</p>
+          <h2 id="welcome-heading">Welcome to EduLearn</h2>
+          <p>Browse sample courses and explore the student workspace.</p>
         </div>
-        <TrendingUp size={65} />
-      </div>
+        <Link className="course-btn" to="/courses">
+          <BookOpen aria-hidden="true" /> Browse courses
+        </Link>
+      </section>
 
-      <h2 className="heading">Learning Overview</h2>
-
-      <div className="stats">
-        {stats.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <div className="stat-card" key={item.title}>
-              <Icon size={30} />
-              <h2>{item.value}</h2>
-              <p>{item.title}</p>
-            </div>
-          );
-        })}
-      </div>
-
-      <h2 className="heading">My Courses</h2>
-
-      <div className="courses">
-        {courses.map((course) => (
-          <div className="course-card" key={course.name}>
-            <div className="course-icon">
-              <BookOpen size={32} />
-            </div>
-
-            <div className="course-info">
-              <h3>{course.name}</h3>
-              <p>Instructor: {course.teacher}</p>
-
-              <div className="progress">
-                <div style={{ width: `${course.progress}%` }} />
-              </div>
-
-              <small>{course.progress}% Completed</small>
-            </div>
+      <section aria-labelledby="overview-heading">
+        <div className="section-heading-row">
+          <div>
+            <h2 className="heading" id="overview-heading">Your learning at a glance</h2>
+            <p className="section-caption">Summary calculated from the sample courses shown below.</p>
           </div>
-        ))}
-      </div>
+        </div>
+        <div className="stats stats-three">
+          {stats.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link className="stat-card stat-link" key={item.title} to={item.destination}>
+                <span className="stat-icon"><Icon aria-hidden="true" /></span>
+                <span className="stat-copy"><strong>{item.value}</strong><span>{item.title}</span></span>
+                <ArrowRight className="stat-arrow" aria-hidden="true" />
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
-      <h2 className="heading">Learning Activity</h2>
+      <section className="dashboard-courses" aria-labelledby="courses-heading">
+        <div className="section-heading-row">
+          <div>
+            <h2 className="heading" id="courses-heading">Sample courses</h2>
+            <p className="section-caption">Preview progress and example next topics.</p>
+          </div>
+          <Link className="text-link" to="/courses">All courses <ArrowRight aria-hidden="true" /></Link>
+        </div>
 
-      <div className="stat-card">
-        <Users size={30} />
-        <h3>Keep Learning!</h3>
-        <p>You are making progress. Continue your daily learning activities.</p>
-      </div>
+        <div className="dashboard-course-list">
+          {courses.map((course) => (
+            <article className="dashboard-course" key={course.name}>
+              <div className="course-icon"><BookOpen aria-hidden="true" /></div>
+              <div className="dashboard-course-info">
+                <div className="course-title-row">
+                  <div>
+                    <h3>{course.name}</h3>
+                    <p>Instructor: {course.teacher}</p>
+                  </div>
+                  <span className="course-percent">{course.progress}%</span>
+                </div>
+                <div
+                  className="progress"
+                  role="progressbar"
+                  aria-label={`${course.name} progress`}
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow={course.progress}
+                >
+                  <div style={{ width: `${course.progress}%` }} />
+                </div>
+                <p className="next-lesson">Sample next topic: {course.next}</p>
+              </div>
+              <Link className="course-open-link" to="/courses" aria-label={`Find ${course.name} in My Courses`}>
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
