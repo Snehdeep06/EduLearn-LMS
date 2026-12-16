@@ -1,113 +1,80 @@
-
-import { BookOpen, Clock, User, PlayCircle } from "lucide-react";
+import { useState } from "react";
+import { BookOpen, Clock3, UserRound, PlayCircle, CircleHelp, Search, TrendingUp } from "lucide-react";
 
 function Courses() {
+  const [notice, setNotice] = useState("");
+  const [query, setQuery] = useState("");
   const courses = [
-    {
-      id: 1,
-      title: "Full Stack Web Development",
-      instructor: "John Smith",
-      duration: "12 Weeks",
-      lessons: 24,
-      progress: 75,
-      category: "Web Development"
-    },
-    {
-      id: 2,
-      title: "Python Programming",
-      instructor: "Sarah Johnson",
-      duration: "8 Weeks",
-      lessons: 20,
-      progress: 55,
-      category: "Programming"
-    },
-    {
-      id: 3,
-      title: "Database Management System",
-      instructor: "David Miller",
-      duration: "6 Weeks",
-      lessons: 20,
-      progress: 90,
-      category: "Database"
-    },
-    {
-      id: 4,
-      title: "React JS Development",
-      instructor: "Robert Wilson",
-      duration: "10 Weeks",
-      lessons: 30,
-      progress: 40,
-      category: "Frontend"
-    }
+    { id: 1, title: "Full Stack Web Development", instructor: "John Smith", duration: "12 Weeks", lessons: 24, progress: 75, category: "Web Development" },
+    { id: 2, title: "Python Programming", instructor: "Sarah Johnson", duration: "8 Weeks", lessons: 20, progress: 55, category: "Programming" },
+    { id: 3, title: "Database Management System", instructor: "David Miller", duration: "6 Weeks", lessons: 20, progress: 90, category: "Database" },
+    { id: 4, title: "React JS Development", instructor: "Robert Wilson", duration: "10 Weeks", lessons: 30, progress: 40, category: "Frontend" }
   ];
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredCourses = courses.filter((course) =>
+    [course.title, course.instructor, course.category].some((value) => value.toLowerCase().includes(normalizedQuery))
+  );
+  const inProgressCount = filteredCourses.filter((course) => course.progress > 0 && course.progress < 100).length;
+  const averageProgress = filteredCourses.length
+    ? Math.round(filteredCourses.reduce((total, course) => total + course.progress, 0) / filteredCourses.length)
+    : 0;
 
   return (
     <div className="content">
-      <div className="welcome">
+      <header className="page-header">
         <div>
-          <h1>My Learning Courses 📚</h1>
-          <p>Learn new skills and improve your knowledge.</p>
+          <p className="eyebrow">YOUR LEARNING</p>
+          <h2>My courses</h2>
+          <p>Search the preview list by course, instructor, or subject.</p>
         </div>
-        <BookOpen size={65} />
-      </div>
+      </header>
 
-      <h2 className="heading">Enrolled Courses</h2>
-
-      <div className="stats">
-        <div className="stat-card">
-          <BookOpen size={28} />
-          <h2>08</h2>
-          <p>Total Courses</p>
-        </div>
-
-        <div className="stat-card">
-          <PlayCircle size={28} />
-          <h2>04</h2>
-          <p>In Progress</p>
-        </div>
-
-        <div className="stat-card">
-          <Clock size={28} />
-          <h2>42.5</h2>
-          <p>Learning Hours</p>
-        </div>
-      </div>
-
-      <div className="courses">
-        {courses.map((course) => (
-          <div className="course-card" key={course.id}>
-            <div className="course-icon">
-              <BookOpen size={35} />
-            </div>
-
-            <div className="course-info">
-              <small>{course.category}</small>
-              <h3>{course.title}</h3>
-
-              <p>
-                <User size={15} /> {course.instructor}
-              </p>
-
-              <p>
-                <Clock size={15} /> {course.duration} · {course.lessons} Lessons
-              </p>
-
-              <div className="progress">
-                <div style={{ width: `${course.progress}%` }} />
-              </div>
-
-              <small>{course.progress}% Completed</small>
-
-              <button
-                className="course-btn"
-                onClick={() => alert(`Opening ${course.title}`)}
-              >
-                <PlayCircle size={17} /> Continue Learning
-              </button>
-            </div>
+      <section aria-labelledby="enrolled-heading">
+        <div className="section-heading-row">
+          <div>
+            <h2 className="heading" id="enrolled-heading">Courses in this preview</h2>
+            <p className="section-caption">Results update as you type.</p>
           </div>
-        ))}
-      </div>
+        </div>
+        <label className="certificate-search course-search" htmlFor="course-search">
+          <Search aria-hidden="true" />
+          <input id="course-search" type="search" aria-label="Search course previews by name, instructor, or subject" placeholder="Search courses, instructors, or subjects" value={query} onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        <div className="stats course-stats stats-three">
+          <div className="stat-card"><span className="stat-icon"><BookOpen aria-hidden="true" /></span><span className="stat-copy"><strong>{filteredCourses.length}</strong><span>Courses shown</span></span></div>
+          <div className="stat-card"><span className="stat-icon"><PlayCircle aria-hidden="true" /></span><span className="stat-copy"><strong>{inProgressCount}</strong><span>In progress</span></span></div>
+          <div className="stat-card"><span className="stat-icon"><TrendingUp aria-hidden="true" /></span><span className="stat-copy"><strong>{averageProgress}%</strong><span>Average progress</span></span></div>
+        </div>
+
+        <div className="courses course-page-list">
+          {filteredCourses.map((course) => (
+            <article className="course-card" key={course.id}>
+              <div className="course-icon"><BookOpen aria-hidden="true" /></div>
+              <div className="course-info">
+                <small>{course.category}</small>
+                <h3>{course.title}</h3>
+                <p><UserRound aria-hidden="true" /> {course.instructor}</p>
+                <p><Clock3 aria-hidden="true" /> {course.duration} · {course.lessons} lessons</p>
+                <div className="course-progress-row">
+                  <div className="progress" role="progressbar" aria-label={`${course.title} progress`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={course.progress}>
+                    <div style={{ width: `${course.progress}%` }} />
+                  </div>
+                  <span>{course.progress}%</span>
+                </div>
+                <button
+                  className="course-btn"
+                  type="button"
+                  onClick={() => setNotice(`${course.title} lessons aren’t available in this preview yet.`)}
+                >
+                  <PlayCircle aria-hidden="true" /> Continue learning
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+        {filteredCourses.length === 0 && <p className="empty-state" role="status">No preview courses match “{query}”. Try another search.</p>}
+        {notice && <p className="course-notice" role="status"><CircleHelp aria-hidden="true" /> {notice}</p>}
+      </section>
     </div>
   );
 }
