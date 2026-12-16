@@ -97,6 +97,24 @@ function Sidebar({ open, onNavigate, firstNavLinkRef, onDialogKeyDown }) {
 function Navbar({ onMenuToggle, menuOpen, menuButtonRef }) {
   const location = useLocation();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notificationButtonRef = useRef(null);
+  const closeNotifications = () => {
+    setNotificationsOpen(false);
+    window.requestAnimationFrame(() => notificationButtonRef.current?.focus());
+  };
+
+  useEffect(() => {
+    if (!notificationsOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setNotificationsOpen(false);
+        window.requestAnimationFrame(() => notificationButtonRef.current?.focus());
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [notificationsOpen]);
+
   const titles = {
     "/": "Dashboard",
     "/courses": "My Courses",
@@ -129,19 +147,26 @@ function Navbar({ onMenuToggle, menuOpen, menuButtonRef }) {
         <div className="notification-wrap">
           <button
             className="icon-button notification-button"
+            ref={notificationButtonRef}
             type="button"
             aria-label="Notifications"
             aria-expanded={notificationsOpen}
+            aria-haspopup="dialog"
             aria-controls="notification-panel"
             onClick={() => setNotificationsOpen((open) => !open)}
           >
             <Bell aria-hidden="true" />
           </button>
           {notificationsOpen && (
-            <div className="notification-panel" id="notification-panel" role="status">
-              <strong>Notifications</strong>
+            <section className="notification-panel" id="notification-panel" role="dialog" aria-labelledby="notification-heading">
+              <div className="notification-heading-row">
+                <h2 id="notification-heading">Notifications</h2>
+                <button className="notification-close" type="button" aria-label="Close notifications" onClick={closeNotifications}>
+                  <X aria-hidden="true" />
+                </button>
+              </div>
               <p>Notifications aren&apos;t available in this preview yet.</p>
-            </div>
+            </section>
           )}
         </div>
         <NavLink to="/settings" className="profile-link" aria-label="Open account settings">

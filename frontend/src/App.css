@@ -238,8 +238,35 @@
   box-shadow: 0 12px 32px color-mix(in srgb, var(--brand) 12%, transparent);
 }
 
-.notification-panel strong {
+.notification-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notification-heading-row h2 {
+  margin: 0;
+  color: var(--brand);
   font-size: 14px;
+}
+
+.notification-close {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--brand);
+  cursor: pointer;
+}
+
+.notification-close svg {
+  width: 16px;
+  height: 16px;
 }
 
 .notification-panel p {
