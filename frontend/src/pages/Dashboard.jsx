@@ -13,6 +13,9 @@ function Dashboard() {
     { name: "Database Management", teacher: "David Miller", progress: 90, next: "Reviewing database design" }
   ];
   const inProgressCount = courses.filter((course) => course.progress > 0 && course.progress < 100).length;
+  const nextUpCourse = courses
+    .filter((course) => course.progress < 100)
+    .reduce((mostAdvanced, course) => course.progress > mostAdvanced.progress ? course : mostAdvanced, courses[0]);
   const averageProgress = courses.length
     ? Math.round(courses.reduce((total, course) => total + course.progress, 0) / courses.length)
     : 0;
@@ -27,11 +30,13 @@ function Dashboard() {
       <section className="welcome dashboard-welcome" aria-labelledby="welcome-heading">
         <div>
           <p className="eyebrow">YOUR LEARNING</p>
-          <h2 id="welcome-heading">Welcome to EduLearn</h2>
-          <p>Browse sample courses and explore the student workspace.</p>
+          <h2 id="welcome-heading">Welcome back</h2>
+          <p>
+            Your next step: <strong>{nextUpCourse.next}</strong> in {nextUpCourse.name}.
+          </p>
         </div>
         <Link className="course-btn" to="/courses">
-          <BookOpen aria-hidden="true" /> Browse courses
+          <PlayCircle aria-hidden="true" /> Continue learning
         </Link>
       </section>
 
