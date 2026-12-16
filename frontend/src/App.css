@@ -846,6 +846,30 @@
   font-size: 14px;
 }
 
+.empty-state p {
+  margin: 0 0 12px;
+}
+
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.text-button svg {
+  width: 16px;
+  height: 16px;
+}
+
 .schedule-form {
   display: flex;
   flex-wrap: wrap;

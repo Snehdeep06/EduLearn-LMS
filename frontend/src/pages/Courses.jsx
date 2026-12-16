@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, Clock3, UserRound, PlayCircle, CircleHelp, Search, TrendingUp } from "lucide-react";
+import { BookOpen, Clock3, UserRound, PlayCircle, CircleHelp, Search, TrendingUp, X } from "lucide-react";
 
 function Courses() {
   const [notice, setNotice] = useState("");
@@ -90,7 +90,21 @@ function Courses() {
             </article>
           ))}
         </div>
-        {filteredCourses.length === 0 && <p className="empty-state" role="status">No preview courses match “{query}”. Try another search.</p>}
+        {filteredCourses.length === 0 && (
+          <div className="empty-state" role="status">
+            <p>No preview courses match your search and subject filters.</p>
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setActiveCategory("All subjects");
+              }}
+            >
+              <X aria-hidden="true" /> Clear search and filters
+            </button>
+          </div>
+        )}
         {notice && <p className="course-notice" role="status"><CircleHelp aria-hidden="true" /> {notice}</p>}
       </section>
     </div>
