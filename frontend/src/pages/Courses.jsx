@@ -4,16 +4,21 @@ import { BookOpen, Clock3, UserRound, PlayCircle, CircleHelp, Search, TrendingUp
 function Courses() {
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All subjects");
   const courses = [
     { id: 1, title: "Full Stack Web Development", instructor: "John Smith", duration: "12 Weeks", lessons: 24, progress: 75, category: "Web Development" },
     { id: 2, title: "Python Programming", instructor: "Sarah Johnson", duration: "8 Weeks", lessons: 20, progress: 55, category: "Programming" },
     { id: 3, title: "Database Management System", instructor: "David Miller", duration: "6 Weeks", lessons: 20, progress: 90, category: "Database" },
     { id: 4, title: "React JS Development", instructor: "Robert Wilson", duration: "10 Weeks", lessons: 30, progress: 40, category: "Frontend" }
   ];
+  const categories = ["All subjects", ...new Set(courses.map((course) => course.category))];
   const normalizedQuery = query.trim().toLowerCase();
-  const filteredCourses = courses.filter((course) =>
-    [course.title, course.instructor, course.category].some((value) => value.toLowerCase().includes(normalizedQuery))
-  );
+  const filteredCourses = courses.filter((course) => {
+    const matchesQuery = [course.title, course.instructor, course.category]
+      .some((value) => value.toLowerCase().includes(normalizedQuery));
+    const matchesCategory = activeCategory === "All subjects" || course.category === activeCategory;
+    return matchesQuery && matchesCategory;
+  });
   const inProgressCount = filteredCourses.filter((course) => course.progress > 0 && course.progress < 100).length;
   const averageProgress = filteredCourses.length
     ? Math.round(filteredCourses.reduce((total, course) => total + course.progress, 0) / filteredCourses.length)
@@ -40,6 +45,19 @@ function Courses() {
           <Search aria-hidden="true" />
           <input id="course-search" type="search" aria-label="Search course previews by name, instructor, or subject" placeholder="Search courses, instructors, or subjects" value={query} onChange={(event) => setQuery(event.target.value)} />
         </label>
+        <div className="course-filters" role="group" aria-label="Filter courses by subject">
+          {categories.map((category) => (
+            <button
+              className={`course-filter${activeCategory === category ? " is-active" : ""}`}
+              key={category}
+              type="button"
+              aria-pressed={activeCategory === category}
+              onClick={() => setActiveCategory(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
         <div className="stats course-stats stats-three">
           <div className="stat-card"><span className="stat-icon"><BookOpen aria-hidden="true" /></span><span className="stat-copy"><strong>{filteredCourses.length}</strong><span>Courses shown</span></span></div>
           <div className="stat-card"><span className="stat-icon"><PlayCircle aria-hidden="true" /></span><span className="stat-copy"><strong>{inProgressCount}</strong><span>In progress</span></span></div>
