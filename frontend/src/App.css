@@ -1306,6 +1306,10 @@
   .certificate-grid {
     grid-template-columns: 1fr;
   }
+
+  .course-card {
+    align-items: center;
+  }
 }
 
 @media (max-width: 520px) {
@@ -1362,6 +1366,28 @@
     flex-basis: 34px;
     width: 34px;
     height: 34px;
+  }
+
+  .course-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+  }
+
+  .course-card > .course-icon {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .course-card .course-info {
+    flex: 1 1 calc(100% - 52px);
+  }
+
+  .course-card .course-btn {
+    width: 100%;
+    margin-top: 8px;
   }
 
   .course-title-row h3,
