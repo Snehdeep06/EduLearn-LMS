@@ -149,7 +149,7 @@ The current Settings screen intentionally has blank fields and no invented ident
            [Sign-in preview]
 ```
 
-Desktop sidebar stays visible. Mobile/tablet uses a named modal drawer, accessible focus management, close action, and overlay.
+The sidebar stays visible above 760px; at 761–1050px it uses a compact rail. At 760px and below, a named modal drawer provides focus management, a close action, and an overlay.
 
 ## 15. Notifications — current: header empty state; feed wireframe only
 
