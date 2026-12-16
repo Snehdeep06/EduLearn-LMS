@@ -1,4 +1,99 @@
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--text-primary);
+  background: var(--canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --brand: #183b66;
+  --accent: #4c7fc1;
+  --canvas: #f5f7fa;
+  --surface: #ffffff;
+  --muted: #64748b;
+  --text-primary: #183b66;
+  --text-secondary: #64748b;
+  --line: color-mix(in srgb, var(--muted) 20%, var(--surface));
+  --brand-soft: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  --focus-ring: color-mix(in srgb, var(--accent) 32%, transparent);
+  --sidebar-background: var(--brand);
+  --sidebar-foreground: var(--surface);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #f5f7fa;
+    --accent: #80a6d5;
+    --canvas: #10233c;
+    --surface: #18304d;
+    --muted: #c0cada;
+    --text-primary: var(--brand);
+    --text-secondary: var(--muted);
+    --line: color-mix(in srgb, var(--muted) 24%, var(--canvas));
+    --brand-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    --focus-ring: color-mix(in srgb, var(--accent) 62%, transparent);
+    --sidebar-background: var(--surface);
+    --sidebar-foreground: var(--brand);
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--canvas);
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-width: 320px;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
