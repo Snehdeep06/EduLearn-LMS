@@ -54,7 +54,7 @@ function Courses() {
 
     if (next === 100) {
       // Auto-issue a certificate when a course hits 100%
-      await insertCertificate({
+      await supabase.from("certificates").insert({
         title: course.title,
         instructor: course.instructor || "EduLearn",
         certificate_id: `EDU-${Date.now().toString().slice(-6)}`,

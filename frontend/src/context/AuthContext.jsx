@@ -19,8 +19,9 @@ export function AuthProvider({ children }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
+      if (event === "SIGNED_OUT") setProfile(null);
     });
 
     return () => subscription.unsubscribe();
@@ -32,7 +33,6 @@ export function AuthProvider({ children }) {
     let cancelled = false;
 
     if (!userId) {
-      setProfile(null);
       return;
     }
 

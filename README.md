@@ -1,86 +1,43 @@
-# 🎓 EduLearn LMS – Interactive Learning Management System
+# 🎓 EduLearn LMS
 
-**EduLearn LMS** is a full-stack web-based Learning Management System designed to make online education simple, interactive, and accessible.
+EduLearn LMS is a full-stack Learning Management System. Students can sign up,
+manage courses, track progress, submit assignments, earn certificates, and plan
+a weekly study schedule — all backed by a live database.
 
-It provides a platform where students can manage courses, track learning progress, submit assignments, view certificates, and organize their study schedules.
+## Features
 
-## 🚀 Features
+- Secure email/password sign-up and login (real authentication, per-user data)
+- Interactive dashboard with live learning stats
+- Course management with progress tracking (auto-issues a certificate at 100%)
+- Assignment tracking with Pending / Submitted / Overdue statuses
+- Downloadable completion certificates
+- Weekly study schedule with completion toggles
+- Account settings with editable profile
+- Fully responsive: desktop sidebar collapses to a mobile drawer
 
-- 🔐 User Registration and Login
-- 📊 Interactive Student Dashboard
-- 📚 Course Management
-- 📝 Assignment Management
-- 🏆 Certificate Management
-- 📅 Study Schedule
-- ⚙️ User Settings
-- 🔒 Secure Password Hashing
-- 🔑 JWT-based Authentication
-- 💾 MongoDB Database Integration
+## Tech Stack
 
-## 🛠️ Technologies Used
+- **Frontend:** React 19, Vite, React Router, lucide-react icons
+- **Backend:** Supabase (PostgreSQL database, Auth, Row Level Security)
+- Data is scoped per account: every user sees only their own rows.
 
-**Frontend**
-- React.js
-- JavaScript
-- HTML5
-- CSS3
-- Vite
-
-**Backend**
-- Node.js
-- Express.js
-- REST APIs
-- JWT Authentication
-- bcrypt.js
-
-**Database**
-- MongoDB
-- Mongoose
-
-**Development Tools**
-- Visual Studio Code
-- Git & GitHub
-- MongoDB Compass
-
-## 📂 Project Structure
+## Project Structure
 
 ```text
-EduLearn-LMS/
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── pages/
-│   │   ├── assets/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   └── index.css
-│   └── package.json
-│
-├── backend/
-│   ├── controllers/
-│   ├── models/
-│   ├── routes/
-│   ├── server.js
-│   └── package.json
-│
-├── .gitignore
-└── README.md
+frontend/
+  src/
+    components/   # route guards
+    context/      # auth context (session + profile)
+    hooks/        # shared per-user data hooks
+    lib/          # Supabase client
+    pages/        # Dashboard, Courses, Assignments, Certificates, Schedule, Settings
+supabase/
+  migrations/     # database schema (tables, RLS policies, grants)
 ```
 
-## ⚙️ Installation and Setup
+## Development
 
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/nehamalviya036-beep/EduLearn-LMS.git
-```
-
-```bash
-cd EduLearn-LMS
-```
-
-### 2. Setup Frontend
+The dev server runs automatically in Bolt. For local development outside Bolt:
 
 ```bash
 cd frontend
@@ -88,59 +45,14 @@ npm install
 npm run dev
 ```
 
-### 3. Setup Backend
+Environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are
+pre-configured in `.env`.
 
-Open another terminal:
+## Deployment
 
-```bash
-cd backend
-npm install
-```
+Publish with Bolt's built-in hosting: click **Publish** in the top-right corner.
+The production build is generated from `frontend/` (Vite static output).
 
-Create a `.env` file inside the backend folder:
+## Developer
 
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_private_secret
-```
-
-Start the backend:
-
-```bash
-npm run dev
-```
-
-Make sure MongoDB is running and the environment variables are configured.
-
-## 🔗 API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register User |
-| POST | `/api/auth/login` | Login User |
-
-## 📸 Project Screenshots
-
-Screenshots of the application will be added here.
-
-- Dashboard
-- Login Page
-- Registration Page
-- Courses Page
-- Assignments Page
-
-## 👩‍💻 Developer
-
-**Neha Malviya**
-
-B.Tech – Computer Science Engineering
-
-- GitHub: https://github.com/nehamalviya036-beep
-- Project Repository: https://github.com/nehamalviya036-beep/EduLearn-LMS
-
----
-
-⭐ If you find this project useful, consider giving it a star!
-
-**Built with ❤️ by Neha Malviya**
+**Neha Malviya** — B.Tech Computer Science Engineering

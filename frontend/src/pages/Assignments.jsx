@@ -11,8 +11,6 @@ import {
 } from "lucide-react";
 import { useUserTable } from "../hooks/useUserTable";
 
-const STATUSES = ["Pending", "Submitted", "Overdue"];
-
 function Assignments() {
   const { rows, loading, error, insert, update, remove } =
     useUserTable("assignments", "due_date", true);
