@@ -1,7 +1,7 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { GraduationCap, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { GraduationCap, Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
+import { supabase } from "../lib/supabase";
 
 function Login() {
   const navigate = useNavigate();
@@ -10,18 +10,34 @@ function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
 
     if (!email || !password) {
-      setError("Please enter email and password.");
+      setError("Please enter your email and password.");
       return;
     }
 
-    // Temporary frontend login for testing only
-    navigate("/");
+    setBusy(true);
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    setBusy(false);
+
+    if (authError) {
+      setError(
+        authError.message === "Invalid login credentials"
+          ? "Incorrect email or password. Please try again."
+          : authError.message
+      );
+      return;
+    }
+
+    navigate("/", { replace: true });
   };
 
   return (
@@ -32,9 +48,7 @@ function Login() {
         </div>
 
         <h1>Welcome Back!</h1>
-        <p className="auth-subtitle">
-          Login to continue your learning journey.
-        </p>
+        <p className="auth-subtitle">Login to continue your learning journey.</p>
 
         <form onSubmit={handleLogin}>
           <label>Email Address</label>
@@ -45,6 +59,7 @@ function Login() {
               placeholder="Enter your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
             />
           </div>
 
@@ -56,11 +71,13 @@ function Login() {
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
             />
             <button
               type="button"
               className="password-toggle"
               onClick={() => setShowPassword(!showPassword)}
+              aria-label="Toggle password visibility"
             >
               {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
             </button>
@@ -68,8 +85,8 @@ function Login() {
 
           {error && <p className="auth-error">{error}</p>}
 
-          <button type="submit" className="auth-submit">
-            Login
+          <button type="submit" className="auth-submit" disabled={busy}>
+            {busy ? <Loader2 className="spin" size={20} /> : "Login"}
           </button>
         </form>
 
