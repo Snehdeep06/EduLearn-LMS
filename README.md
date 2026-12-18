@@ -24,15 +24,15 @@ a weekly study schedule — all backed by a live database.
 ## Project Structure
 
 ```text
-frontend/
-  src/
-    components/   # route guards
-    context/      # auth context (session + profile)
-    hooks/        # shared per-user data hooks
-    lib/          # Supabase client
-    pages/        # Dashboard, Courses, Assignments, Certificates, Schedule, Settings
+index.html          # app entry point
+src/
+  components/       # route guards
+  context/          # auth context (session + profile)
+  hooks/            # shared per-user data hooks
+  lib/              # Supabase client
+  pages/            # Dashboard, Courses, Assignments, Certificates, Schedule, Settings
 supabase/
-  migrations/     # database schema (tables, RLS policies, grants)
+  migrations/       # database schema (tables, RLS policies, grants)
 ```
 
 ## Development
@@ -40,7 +40,6 @@ supabase/
 The dev server runs automatically in Bolt. For local development outside Bolt:
 
 ```bash
-cd frontend
 npm install
 npm run dev
 ```

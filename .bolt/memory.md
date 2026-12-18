@@ -22,13 +22,14 @@
 - Backend: Supabase (built-in) replaced an unusable MongoDB backend; old `backend/` folder is dead code, safe to delete.
 - Auth: email/password via Supabase; profiles cleared on logout via the auth state listener (not effects).
 - Data isolation: every table uses row-level security locking rows to the owning signed-in user — keep this invariant for new tables.
-- Frontend lives in `frontend/` folder — npm commands must run there, not at repo root.
 - Certificates auto-issue when a course hits 100%.
-- Build is clean (no errors); lint warnings were resolved (unused vars, set-state-in-effect).
+- Structure fix (deployment failure: npm ENOENT at root): app moved from `frontend/` subfolder to the project root (standard Bolt layout) so build commands find `package.json`; dependencies reinstalled, production build and lint pass clean. All imports were relative, so no path updates were needed.
+- Root `main.py` is a leftover unrelated file; intentionally left untouched (don't remove user files unasked). README updated to reflect new structure.
 - Deployment: via Bolt Publish → bolt.host URL.
 
 ## Open questions & assumptions
 
 - Assume no admin/teacher roles yet; single student-user model.
 - Assignment grading/notifications and schedule reminders not yet discussed.
-- MongoDB backend folder not yet confirmed deleted by user.
+- MongoDB backend folder and leftover `main.py` not yet confirmed removed by user.
+- Deployment success after restructuring not yet confirmed by user retry.
