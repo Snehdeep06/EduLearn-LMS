@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
-import { User, Mail, Bell, Lock, Save, CheckCircle } from "lucide-react";
+import {
+  AlertCircle,
+  Bell,
+  CalendarDays,
+  CheckCircle,
+  Mail,
+  Save,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import PageHeader from "../components/PageHeader";
+import { formatDate, initials, roleLabel } from "../lib/format";
 
 function Settings() {
   const { profile, user, updateProfile } = useAuth();
@@ -41,83 +52,135 @@ function Settings() {
     }
   };
 
+  const email = profile?.email || user?.email || "";
+
   return (
-    <section className="content">
-      <div className="welcome">
-        <div>
-          <h1>Account Settings</h1>
-          <p>Manage your profile and preferences.</p>
-        </div>
-        <Lock size={44} className="welcome-icon" />
-      </div>
+    <div className="content">
+      <PageHeader
+        eyebrow="Account"
+        title="Settings"
+        description="Update your profile details and choose how EduLearn keeps in touch."
+      />
 
-      <div className="settings-card">
-        <h2>Profile Information</h2>
-
-        <form onSubmit={handleSave}>
-          <label>Full Name</label>
-          <div className="settings-input">
-            <User size={20} />
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+      <div className="settings-layout">
+        <form className="panel settings-form" onSubmit={handleSave}>
+          <div className="panel-head">
+            <h2 className="panel-title">Profile</h2>
           </div>
 
-          <label>Email Address</label>
-          <div className="settings-input">
-            <Mail size={20} />
-            <input
-              type="email"
-              value={user?.email || ""}
-              disabled
-              title="Email cannot be changed"
-            />
+          <div className="field">
+            <label htmlFor="settings-name">Full name</label>
+            <div className="input-wrap">
+              <User size={18} className="field-icon" aria-hidden="true" />
+              <input
+                id="settings-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                required
+              />
+            </div>
           </div>
 
-          <button type="submit" className="settings-save" disabled={busy}>
-            <Save size={18} /> {busy ? "Saving…" : "Save Changes"}
-          </button>
+          <div className="field">
+            <label htmlFor="settings-email">Email address</label>
+            <div className="input-wrap is-disabled">
+              <Mail size={18} className="field-icon" aria-hidden="true" />
+              <input
+                id="settings-email"
+                type="email"
+                value={email}
+                disabled
+                aria-describedby="settings-email-hint"
+              />
+            </div>
+            <p className="field-hint" id="settings-email-hint">
+              Email can&apos;t be changed for now.
+            </p>
+          </div>
+
+          <div className="panel-divider" />
+
+          <div className="panel-head">
+            <h2 className="panel-title">Preferences</h2>
+          </div>
+
+          <label className="switch-row">
+            <span className="stat-icon" aria-hidden="true">
+              <Bell size={18} />
+            </span>
+            <span className="switch-copy">
+              <b>Email notifications</b>
+              <small>
+                Reminders about upcoming deadlines and planned study sessions.
+              </small>
+            </span>
+            <input
+              type="checkbox"
+              className="switch-input"
+              checked={notifications}
+              onChange={(e) => setNotifications(e.target.checked)}
+            />
+            <span className="switch-track" aria-hidden="true">
+              <span className="switch-thumb" />
+            </span>
+          </label>
+
+          <div className="form-actions">
+            <button type="submit" className="btn-primary" disabled={busy}>
+              <Save size={16} aria-hidden="true" />{" "}
+              {busy ? "Saving…" : "Save changes"}
+            </button>
+          </div>
+
+          {message && (
+            <p className="settings-message success" role="status">
+              <CheckCircle size={16} aria-hidden="true" /> {message}
+            </p>
+          )}
+          {saveError && (
+            <p className="settings-message error" role="alert">
+              <AlertCircle size={16} aria-hidden="true" /> {saveError}
+            </p>
+          )}
         </form>
 
-        {message && (
-          <p className="settings-message success">
-            <CheckCircle size={16} /> {message}
-          </p>
-        )}
-        {saveError && (
-          <p className="settings-message error">
-            <Lock size={16} /> {saveError}
-          </p>
-        )}
+        <aside className="panel profile-summary">
+          <span className="profile-avatar" aria-hidden="true">
+            {initials(profile?.full_name || "Student")}
+          </span>
+          <h3>{profile?.full_name || "Student"}</h3>
+          <p>{email}</p>
 
-        <hr />
-
-        <h2>Preferences</h2>
-
-        <label className="notification-option">
-          <Bell size={20} />
-          <span>Email Notifications</span>
-          <input
-            type="checkbox"
-            checked={notifications}
-            onChange={(e) => setNotifications(e.target.checked)}
-          />
-        </label>
-
-        <hr />
-
-        <h2>Security</h2>
-        <p className="security-line">
-          <Lock size={17} /> Your password is stored securely with hashing on the EduLearn API.
-        </p>
-        <p className="security-line">
-          Role: {profile?.role ? profile.role[0].toUpperCase() + profile.role.slice(1) : "Student"}
-        </p>
-        <p className="security-line">Platform: EduLearn LMS</p>
+          <ul className="profile-facts">
+            <li>
+              <span>
+                <User size={15} aria-hidden="true" /> Role
+              </span>
+              <b>{roleLabel(profile?.role)}</b>
+            </li>
+            <li>
+              <span>
+                <CalendarDays size={15} aria-hidden="true" /> Member since
+              </span>
+              <b>
+                {formatDate(
+                  profile?.created_at,
+                  { month: "short", year: "numeric" },
+                  "—"
+                )}
+              </b>
+            </li>
+            <li>
+              <span>
+                <ShieldCheck size={15} aria-hidden="true" /> Password
+              </span>
+              <b>Hashed &amp; secured</b>
+            </li>
+          </ul>
+        </aside>
       </div>
-    </section>
+    </div>
   );
 }
 

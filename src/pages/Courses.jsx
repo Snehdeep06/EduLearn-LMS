@@ -1,15 +1,27 @@
 import { useState } from "react";
 import {
-  BookOpen,
-  Clock,
-  User,
-  PlayCircle,
-  Plus,
-  Loader2,
   AlertCircle,
-  Trash2,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Loader2,
+  Plus,
+  Save,
+  X,
 } from "lucide-react";
 import { useUserTable } from "../hooks/useUserTable";
+import PageHeader from "../components/PageHeader";
+import StatCard from "../components/StatCard";
+import CourseCard from "../components/CourseCard";
+
+const CATEGORIES = [
+  "Web Development",
+  "Programming",
+  "Database",
+  "Frontend",
+  "Design",
+  "General",
+];
 
 function Courses() {
   const { rows, loading, error, insert, update, remove } =
@@ -17,10 +29,15 @@ function Courses() {
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
   const [instructor, setInstructor] = useState("");
-  const [category, setCategory] = useState("Web Development");
+  const [category, setCategory] = useState(CATEGORIES[0]);
   const [duration, setDuration] = useState("8");
   const [lessons, setLessons] = useState("20");
   const [formError, setFormError] = useState("");
+
+  const closeForm = () => {
+    setShowForm(false);
+    setFormError("");
+  };
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -35,174 +52,206 @@ function Courses() {
       title: title.trim(),
       instructor: instructor.trim(),
       category,
-      duration_weeks: Number(duration) || 8,
-      lessons: Number(lessons) || 20,
+      duration_weeks: Math.max(1, Number(duration) || 8),
+      lessons: Math.max(1, Number(lessons) || 20),
       progress: 0,
     });
 
     if (created) {
       setTitle("");
       setInstructor("");
+      setCategory(CATEGORIES[0]);
+      setDuration("8");
+      setLessons("20");
       setShowForm(false);
     }
   };
 
   const bumpProgress = async (course) => {
-    const next = Math.min(100, course.progress + 10);
+    const next = Math.min(100, (Number(course.progress) || 0) + 10);
     // The API issues the completion certificate automatically at 100%.
     await update(course.id, { progress: next });
   };
 
-  const inProgress = rows.filter((c) => c.progress < 100).length;
-  const totalHours = rows.reduce((sum, c) => sum + (c.duration_weeks || 0) * 3, 0);
+  const inProgress = rows.filter((c) => (Number(c.progress) || 0) < 100).length;
+  const completed = rows.filter((c) => (Number(c.progress) || 0) >= 100).length;
+  const totalHours = rows.reduce(
+    (sum, c) => sum + (c.duration_weeks || 0) * 3,
+    0
+  );
 
   return (
     <div className="content">
-      <div className="welcome">
-        <div>
-          <h1>My Learning Courses</h1>
-          <p>Learn new skills and improve your knowledge.</p>
-        </div>
-        <BookOpen size={52} className="welcome-icon" />
-      </div>
-
-      <div className="stats">
-        <div className="stat-card">
-          <span className="stat-icon">
-            <BookOpen size={24} />
-          </span>
-          <h2>{rows.length}</h2>
-          <p>Total Courses</p>
-        </div>
-        <div className="stat-card">
-          <span className="stat-icon">
-            <PlayCircle size={24} />
-          </span>
-          <h2>{inProgress}</h2>
-          <p>In Progress</p>
-        </div>
-        <div className="stat-card">
-          <span className="stat-icon">
-            <Clock size={24} />
-          </span>
-          <h2>{totalHours}</h2>
-          <p>Learning Hours</p>
-        </div>
-      </div>
-
-      <div className="section-head">
-        <h2 className="heading">Enrolled Courses</h2>
-        <button className="btn-primary" onClick={() => setShowForm(!showForm)}>
-          <Plus size={17} /> Add Course
+      <PageHeader
+        eyebrow="Library"
+        title="My courses"
+        description="Everything you're studying, with progress you can see at a glance."
+      >
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => (showForm ? closeForm() : setShowForm(true))}
+          aria-expanded={showForm}
+          aria-controls="course-form"
+        >
+          {showForm ? (
+            <X size={16} aria-hidden="true" />
+          ) : (
+            <Plus size={17} aria-hidden="true" />
+          )}
+          {showForm ? "Close form" : "Add course"}
         </button>
+      </PageHeader>
+
+      <div className="stat-grid">
+        <StatCard icon={BookOpen} label="Total courses" value={rows.length} />
+        <StatCard
+          icon={Clock}
+          label="In progress"
+          value={inProgress}
+          tone="amber"
+        />
+        <StatCard
+          icon={CheckCircle2}
+          label="Completed"
+          value={completed}
+        />
+        <StatCard
+          icon={Clock}
+          label="Est. learning hours"
+          value={totalHours}
+          hint="Based on course length"
+        />
       </div>
 
       {error && (
-        <p className="page-error">
-          <AlertCircle size={16} /> {error}
+        <p className="page-error" role="alert">
+          <AlertCircle size={16} aria-hidden="true" /> {error}
         </p>
       )}
 
       {showForm && (
-        <form className="inline-form" onSubmit={handleAdd}>
-          <input
-            type="text"
-            placeholder="Course title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-          <input
-            type="text"
-            placeholder="Instructor name"
-            value={instructor}
-            onChange={(e) => setInstructor(e.target.value)}
-          />
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            {["Web Development", "Programming", "Database", "Frontend", "Design", "General"].map(
-              (c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              )
-            )}
-          </select>
-          <input
-            type="number"
-            min="1"
-            placeholder="Weeks"
-            value={duration}
-            onChange={(e) => setDuration(e.target.value)}
-          />
-          <input
-            type="number"
-            min="1"
-            placeholder="Lessons"
-            value={lessons}
-            onChange={(e) => setLessons(e.target.value)}
-          />
-          {formError && <p className="auth-error">{formError}</p>}
-          <button type="submit" className="btn-primary">
-            Save Course
-          </button>
+        <form id="course-form" className="form-panel" onSubmit={handleAdd}>
+          <div className="form-grid">
+            <div className="field field-wide">
+              <label htmlFor="course-title">Course title</label>
+              <div className="input-wrap">
+                <input
+                  id="course-title"
+                  type="text"
+                  placeholder="e.g. Introduction to Physics"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="course-instructor">Instructor</label>
+              <div className="input-wrap">
+                <input
+                  id="course-instructor"
+                  type="text"
+                  placeholder="Optional"
+                  value={instructor}
+                  onChange={(e) => setInstructor(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="course-category">Category</label>
+              <div className="input-wrap">
+                <select
+                  id="course-category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="course-weeks">Duration (weeks)</label>
+              <div className="input-wrap">
+                <input
+                  id="course-weeks"
+                  type="number"
+                  min="1"
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="course-lessons">Lessons</label>
+              <div className="input-wrap">
+                <input
+                  id="course-lessons"
+                  type="number"
+                  min="1"
+                  value={lessons}
+                  onChange={(e) => setLessons(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+
+          {formError && (
+            <p className="form-error" role="alert">
+              <AlertCircle size={15} aria-hidden="true" /> {formError}
+            </p>
+          )}
+
+          <div className="form-actions">
+            <button type="button" className="btn-outline" onClick={closeForm}>
+              Cancel
+            </button>
+            <button type="submit" className="btn-primary">
+              <Save size={16} aria-hidden="true" /> Save course
+            </button>
+          </div>
         </form>
       )}
 
       {loading ? (
         <div className="center-loading">
-          <Loader2 className="spin" size={34} />
+          <Loader2 className="spin" size={30} aria-hidden="true" />
+          <p>Loading courses…</p>
         </div>
       ) : rows.length === 0 ? (
         <div className="empty-state">
-          <BookOpen size={36} />
+          <span className="empty-icon" aria-hidden="true">
+            <BookOpen size={24} />
+          </span>
           <h3>No courses yet</h3>
-          <p>Click "Add Course" to enroll in your first course.</p>
+          <p>
+            Add the first course you want to track and your progress will show
+            up here.
+          </p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => setShowForm(true)}
+          >
+            <Plus size={16} aria-hidden="true" /> Add your first course
+          </button>
         </div>
       ) : (
-        <div className="courses">
+        <div className="course-grid">
           {rows.map((course) => (
-            <div className="course-card" key={course.id}>
-              <div className="course-icon">
-                <BookOpen size={32} />
-              </div>
-              <div className="course-info">
-                <small>{course.category}</small>
-                <h3>{course.title}</h3>
-                <p>
-                  <User size={15} /> {course.instructor || "Self-paced"}
-                </p>
-                <p>
-                  <Clock size={15} /> {course.duration_weeks} Weeks ·{" "}
-                  {course.lessons} Lessons
-                </p>
-                <div className="progress">
-                  <div style={{ width: `${course.progress}%` }} />
-                </div>
-                <small>{course.progress}% Completed</small>
-                <div className="course-actions">
-                  <button
-                    className="course-btn"
-                    onClick={() => bumpProgress(course)}
-                    disabled={course.progress >= 100}
-                  >
-                    {course.progress >= 100 ? "Completed" : (
-                      <>
-                        <PlayCircle size={17} /> Continue (+10%)
-                      </>
-                    )}
-                  </button>
-                  <button
-                    className="delete-btn"
-                    onClick={() => remove(course.id)}
-                    aria-label="Delete course"
-                  >
-                    <Trash2 size={17} />
-                  </button>
-                </div>
-              </div>
-            </div>
+            <CourseCard
+              key={course.id}
+              course={course}
+              onContinue={bumpProgress}
+              onDelete={(item) => remove(item.id)}
+            />
           ))}
         </div>
       )}

@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  GraduationCap,
-  Mail,
-  Lock,
-  User,
+  AlertCircle,
   Eye,
   EyeOff,
   Loader2,
+  Lock,
+  Mail,
+  User,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import AuthLayout from "../components/AuthLayout";
 
 function Register() {
   const navigate = useNavigate();
@@ -50,74 +51,91 @@ function Register() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="auth-logo">
-          <GraduationCap size={42} />
-        </div>
+    <AuthLayout>
+      <h1>Create your account</h1>
+      <p className="auth-subtitle">
+        Join EduLearn and start tracking courses, deadlines and certificates.
+      </p>
 
-        <h1>Create Account</h1>
-        <p className="auth-subtitle">
-          Join EduLearn and start your learning journey.
-        </p>
-
-        <form onSubmit={handleRegister}>
-          <label>Full Name</label>
-          <div className="auth-input">
-            <User size={19} />
+      <form onSubmit={handleRegister}>
+        <div className="field">
+          <label htmlFor="register-name">Full name</label>
+          <div className="input-wrap">
+            <User size={18} className="field-icon" aria-hidden="true" />
             <input
+              id="register-name"
               type="text"
-              placeholder="Enter your name"
+              placeholder="Your name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               autoComplete="name"
             />
           </div>
+        </div>
 
-          <label>Email Address</label>
-          <div className="auth-input">
-            <Mail size={19} />
+        <div className="field">
+          <label htmlFor="register-email">Email address</label>
+          <div className="input-wrap">
+            <Mail size={18} className="field-icon" aria-hidden="true" />
             <input
+              id="register-email"
               type="email"
-              placeholder="Enter your email"
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
             />
           </div>
+        </div>
 
-          <label>Password</label>
-          <div className="auth-input">
-            <Lock size={19} />
+        <div className="field">
+          <label htmlFor="register-password">Password</label>
+          <div className="input-wrap">
+            <Lock size={18} className="field-icon" aria-hidden="true" />
             <input
+              id="register-password"
               type={showPassword ? "text" : "password"}
-              placeholder="Create password (6+ chars, 1 number)"
+              placeholder="Create a password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
+              aria-describedby="register-password-hint"
             />
             <button
               type="button"
               className="password-toggle"
               onClick={() => setShowPassword(!showPassword)}
-              aria-label="Toggle password visibility"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
             >
-              {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
+          <p className="field-hint" id="register-password-hint">
+            At least 6 characters, including a number.
+          </p>
+        </div>
 
-          {error && <p className="auth-error">{error}</p>}
+        {error && (
+          <p className="auth-error" role="alert">
+            <AlertCircle size={16} aria-hidden="true" />
+            <span>{error}</span>
+          </p>
+        )}
 
-          <button type="submit" className="auth-submit" disabled={busy}>
-            {busy ? <Loader2 className="spin" size={20} /> : "Register Now"}
-          </button>
-        </form>
+        <button type="submit" className="btn-primary auth-submit" disabled={busy}>
+          {busy ? (
+            <Loader2 className="spin" size={20} aria-hidden="true" />
+          ) : (
+            "Create account"
+          )}
+        </button>
+      </form>
 
-        <p className="auth-footer">
-          Already have an account? <Link to="/login">Login</Link>
-        </p>
-      </div>
-    </div>
+      <p className="auth-footer">
+        Already have an account? <Link to="/login">Log in</Link>
+      </p>
+    </AuthLayout>
   );
 }
 
