@@ -10,7 +10,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { useUserTable } from "../hooks/useUserTable";
-import { supabase } from "../lib/supabase";
 
 function Courses() {
   const { rows, loading, error, insert, update, remove } =
@@ -50,17 +49,8 @@ function Courses() {
 
   const bumpProgress = async (course) => {
     const next = Math.min(100, course.progress + 10);
+    // The API issues the completion certificate automatically at 100%.
     await update(course.id, { progress: next });
-
-    if (next === 100) {
-      // Auto-issue a certificate when a course hits 100%
-      await supabase.from("certificates").insert({
-        title: course.title,
-        instructor: course.instructor || "EduLearn",
-        certificate_id: `EDU-${Date.now().toString().slice(-6)}`,
-        issued_on: new Date().toISOString().slice(0, 10),
-      });
-    }
   };
 
   const inProgress = rows.filter((c) => c.progress < 100).length;

@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
 import { User, Mail, Bell, Lock, Save, CheckCircle } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { supabase } from "../lib/supabase";
 
 function Settings() {
-  const { profile, refreshProfile } = useAuth();
+  const { profile, user, updateProfile } = useAuth();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [notifications, setNotifications] = useState(true);
   const [message, setMessage] = useState("");
   const [saveError, setSaveError] = useState("");
@@ -19,46 +17,28 @@ function Settings() {
     }
   }, [profile]);
 
-  useEffect(() => {
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user?.email) setEmail(session.user.email);
-    });
-
-    supabase.auth
-      .getUser()
-      .then(({ data }) => {
-        if (data?.user?.email) setEmail(data.user.email);
-      })
-      .catch(() => {});
-
-    return () => subscription.unsubscribe();
-  }, []);
-
   const handleSave = async (e) => {
     e.preventDefault();
     setMessage("");
     setSaveError("");
-    setBusy(true);
 
-    const { error: updateError } = await supabase
-      .from("profiles")
-      .update({
-        full_name: name.trim(),
-        notifications_enabled: notifications,
-      })
-      .eq("id", (await supabase.auth.getUser()).data.user?.id);
-
-    setBusy(false);
-
-    if (updateError) {
-      setSaveError(updateError.message);
+    if (name.trim().length < 2) {
+      setSaveError("Full name must be at least 2 characters.");
       return;
     }
 
-    await refreshProfile();
-    setMessage("Profile settings saved successfully!");
+    setBusy(true);
+    try {
+      await updateProfile({
+        name: name.trim(),
+        notifications_enabled: notifications,
+      });
+      setMessage("Profile settings saved successfully!");
+    } catch (saveError) {
+      setSaveError(saveError.message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -90,7 +70,7 @@ function Settings() {
             <Mail size={20} />
             <input
               type="email"
-              value={email}
+              value={user?.email || ""}
               disabled
               title="Email cannot be changed"
             />
@@ -130,9 +110,11 @@ function Settings() {
 
         <h2>Security</h2>
         <p className="security-line">
-          <Lock size={17} /> Your password is managed securely by Supabase Auth.
+          <Lock size={17} /> Your password is stored securely with hashing on the EduLearn API.
         </p>
-        <p className="security-line">Role: Student</p>
+        <p className="security-line">
+          Role: {profile?.role ? profile.role[0].toUpperCase() + profile.role.slice(1) : "Student"}
+        </p>
         <p className="security-line">Platform: EduLearn LMS</p>
       </div>
     </section>
