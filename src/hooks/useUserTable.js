@@ -1,90 +1,104 @@
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { api } from "../lib/api";
+
+const ENDPOINTS = {
+  courses: "/courses",
+  assignments: "/assignments",
+  certificates: "/certificates",
+  study_sessions: "/study-sessions",
+};
+
+function sortRows(rows, orderBy, ascending) {
+  const field = orderBy === "created_at" ? "createdAt" : orderBy;
+  return [...rows].sort((a, b) => {
+    const aValue = a[field] ?? "";
+    const bValue = b[field] ?? "";
+    if (aValue === bValue) return 0;
+    const result = aValue > bValue ? 1 : -1;
+    return ascending ? result : -result;
+  });
+}
 
 /**
- * Fetches rows from a Supabase table scoped to the signed-in user and
- * exposes helpers to insert, update and delete rows without page-level
- * boilerplate.
+ * Fetches rows from an owner-scoped API resource and exposes helpers to
+ * insert, update and delete rows without page-level boilerplate.
  */
 export function useUserTable(table, orderBy = "created_at", ascending = false) {
   const { user } = useAuth();
+  const endpoint = ENDPOINTS[table];
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const fetchRows = useCallback(async () => {
-    if (!user?.id) return;
+    if (!user?.id || !endpoint) {
+      setLoading(false);
+      return;
+    }
 
     setLoading(true);
     setError("");
 
-    const query = supabaseQuery(table, user.id, orderBy, ascending);
-    const { data, error: fetchError } = await query;
-
-    if (fetchError) {
+    try {
+      const params = new URLSearchParams({
+        sort: orderBy,
+        order: ascending ? "asc" : "desc",
+      });
+      const data = await api(`${endpoint}?${params.toString()}`);
+      setRows(Array.isArray(data) ? data : []);
+    } catch (fetchError) {
       setError(fetchError.message);
-    } else {
-      setRows(data ?? []);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [table, user?.id, orderBy, ascending]);
+  }, [user?.id, endpoint, orderBy, ascending]);
 
   useEffect(() => {
     fetchRows();
   }, [fetchRows]);
 
   const insert = async (values) => {
-    const { data, error: insertError } = await supabaseInsert(table, values);
-    if (insertError) {
+    if (!endpoint) return null;
+    try {
+      const created = await api(endpoint, { method: "POST", body: values });
+      setRows((prev) => sortRows([created, ...prev], orderBy, ascending));
+      return created;
+    } catch (insertError) {
       setError(insertError.message);
       return null;
     }
-    if (data) setRows((prev) => [data, ...prev]);
-    return data;
   };
 
   const update = async (id, values) => {
-    const { data, error: updateError } = await supabaseUpdate(table, id, values);
-    if (updateError) {
+    if (!endpoint) return null;
+    try {
+      const updated = await api(`${endpoint}/${id}`, { method: "PUT", body: values });
+      setRows((prev) =>
+        sortRows(
+          prev.map((row) => (row.id === id ? updated : row)),
+          orderBy,
+          ascending
+        )
+      );
+      return updated;
+    } catch (updateError) {
       setError(updateError.message);
       return null;
     }
-    if (data) setRows((prev) => prev.map((r) => (r.id === id ? data : r)));
-    return data;
   };
 
   const remove = async (id) => {
-    const { error: deleteError } = await supabaseDelete(table, id);
-    if (deleteError) {
+    if (!endpoint) return false;
+    try {
+      await api(`${endpoint}/${id}`, { method: "DELETE" });
+      setRows((prev) => prev.filter((row) => row.id !== id));
+      return true;
+    } catch (deleteError) {
       setError(deleteError.message);
       return false;
     }
-    setRows((prev) => prev.filter((r) => r.id !== id));
-    return true;
   };
 
   return { rows, loading, error, refetch: fetchRows, insert, update, remove };
-}
-
-import { supabase } from "../lib/supabase";
-
-function supabaseQuery(table, userId, orderBy, ascending) {
-  return supabase
-    .from(table)
-    .select("*")
-    .eq("user_id", userId)
-    .order(orderBy, { ascending });
-}
-
-function supabaseInsert(table, values) {
-  return supabase.from(table).insert(values).select().single();
-}
-
-function supabaseUpdate(table, id, values) {
-  return supabase.from(table).update(values).eq("id", id).select().single();
-}
-
-function supabaseDelete(table, id) {
-  return supabase.from(table).delete().eq("id", id);
 }

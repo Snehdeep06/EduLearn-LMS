@@ -22,7 +22,6 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
-import { supabase } from "./lib/supabase";
 
 import { useAuth } from "./context/AuthContext";
 import { RequireAuth, RedirectIfAuthed } from "./components/RouteGuards";
@@ -39,7 +38,7 @@ import Settings from "./pages/Settings";
 import "./App.css";
 
 function Sidebar({ open, onClose }) {
-  const { profile } = useAuth();
+  const { profile, logout } = useAuth();
   const navigate = useNavigate();
 
   const menu = [
@@ -52,7 +51,7 @@ function Sidebar({ open, onClose }) {
   ];
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await logout();
     navigate("/login", { replace: true });
   };
 

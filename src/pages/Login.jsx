@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { GraduationCap, Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
-import { supabase } from "../lib/supabase";
+import { useAuth } from "../context/AuthContext";
 
 function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,20 +23,14 @@ function Login() {
     }
 
     setBusy(true);
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    setBusy(false);
-
-    if (authError) {
-      setError(
-        authError.message === "Invalid login credentials"
-          ? "Incorrect email or password. Please try again."
-          : authError.message
-      );
+    try {
+      await login(email.trim(), password);
+    } catch (authError) {
+      setBusy(false);
+      setError(authError.message);
       return;
     }
+    setBusy(false);
 
     navigate("/", { replace: true });
   };

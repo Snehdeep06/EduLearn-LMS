@@ -9,10 +9,11 @@ import {
   EyeOff,
   Loader2,
 } from "lucide-react";
-import { supabase } from "../lib/supabase";
+import { useAuth } from "../context/AuthContext";
 
 function Register() {
   const navigate = useNavigate();
+  const { register } = useAuth();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -30,29 +31,20 @@ function Register() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (password.length < 6 || !/\d/.test(password)) {
+      setError("Password must be at least 6 characters and include a number.");
       return;
     }
 
     setBusy(true);
-    const { error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: fullName.trim() },
-      },
-    });
-    setBusy(false);
-
-    if (authError) {
-      if (authError.message.includes("already registered")) {
-        setError("An account with this email already exists. Try logging in.");
-      } else {
-        setError(authError.message);
-      }
+    try {
+      await register(fullName.trim(), email.trim(), password);
+    } catch (authError) {
+      setBusy(false);
+      setError(authError.message);
       return;
     }
+    setBusy(false);
 
     navigate("/", { replace: true });
   };
@@ -99,7 +91,7 @@ function Register() {
             <Lock size={19} />
             <input
               type={showPassword ? "text" : "password"}
-              placeholder="Create password (6+ characters)"
+              placeholder="Create password (6+ chars, 1 number)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
