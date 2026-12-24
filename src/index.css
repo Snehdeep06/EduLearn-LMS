@@ -1,35 +1,77 @@
-
 :root {
-  font-family: 'Inter', sans-serif;
-  color: #252923;
-  background-color: #f8f8f4;
+  color-scheme: light;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --font-display: "Fraunces Variable", "Iowan Old Style", "Palatino Linotype",
+    Georgia, serif;
+  --font-sans: "DM Sans Variable", "Inter", system-ui, -apple-system, sans-serif;
 
-  --color-primary: #64765b;
-  --color-primary-dark: #4d6045;
-  --color-background: #f8f8f4;
-  --color-surface: #ffffff;
-  --color-text: #252923;
-  --color-muted: #777d73;
-  --color-border: #e8e9e1;
+  --ink: #1f1620;
+  --ink-soft: #665a64;
+  --paper: #f4f1f3;
+  --surface: #ffffff;
 
-  --radius-card: 12px;
-  --radius-button: 8px;
+  --plum-950: #190c17;
+  --plum-900: #2b1326;
+  --plum-800: #3d1a35;
+  --plum-700: #552344;
+  --plum-600: #74305e;
+  --plum-100: #f0dfea;
+  --plum-50: #faf3f8;
+
+  --amber-600: #c2761a;
+  --amber-500: #e09a30;
+  --amber-100: #fbeedb;
+  --amber-900: #6d4108;
+
+  --danger-600: #b23a2e;
+  --danger-100: #f9e5e1;
+
+  --line: #e8e1e7;
+  --line-strong: #d8cfd6;
+
+  --shadow-sm: 0 1px 2px rgba(25, 12, 23, 0.05);
+  --shadow-md: 0 12px 30px -16px rgba(25, 12, 23, 0.28);
+  --shadow-lg: 0 28px 60px -30px rgba(25, 12, 23, 0.42);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: var(--color-background);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
 }
 
 button,
@@ -37,10 +79,15 @@ input,
 textarea,
 select {
   font: inherit;
+  color: inherit;
 }
 
 button {
   cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 a {
@@ -51,4 +98,26 @@ a {
 img {
   max-width: 100%;
   display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--plum-600);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--plum-100);
+  color: var(--plum-900);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,15 +1,17 @@
 import { useState } from "react";
 import {
+  AlertCircle,
   CalendarDays,
-  Clock,
+  Check,
   CheckCircle,
-  Circle,
+  Clock,
+  Loader2,
   Plus,
   Trash2,
-  Loader2,
-  AlertCircle,
 } from "lucide-react";
 import { useUserTable } from "../hooks/useUserTable";
+import PageHeader from "../components/PageHeader";
+import StatCard from "../components/StatCard";
 
 const DAYS = [
   "Monday",
@@ -22,8 +24,11 @@ const DAYS = [
 ];
 
 function StudySchedule() {
-  const { rows, loading, error, insert, update, remove } =
-    useUserTable("study_sessions", "created_at", true);
+  const { rows, loading, error, insert, update, remove } = useUserTable(
+    "study_sessions",
+    "created_at",
+    true
+  );
 
   const [newSubject, setNewSubject] = useState("");
   const [newDay, setNewDay] = useState("Monday");
@@ -31,6 +36,12 @@ function StudySchedule() {
   const [formError, setFormError] = useState("");
 
   const completedCount = rows.filter((s) => s.completed).length;
+  const remaining = rows.length - completedCount;
+
+  const grouped = DAYS.map((day) => ({
+    day,
+    items: rows.filter((session) => session.day === day),
+  })).filter((group) => group.items.length > 0);
 
   const toggleComplete = (session) => {
     update(session.id, { completed: !session.completed });
@@ -48,7 +59,7 @@ function StudySchedule() {
     const created = await insert({
       day: newDay,
       subject: newSubject.trim(),
-      time_slot: newTime.trim(),
+      time_slot: newTime.trim() || "Flexible",
       completed: false,
     });
 
@@ -57,129 +68,184 @@ function StudySchedule() {
 
   return (
     <div className="content">
-      <div className="welcome">
-        <div>
-          <h1>My Study Schedule</h1>
-          <p>Plan your learning and stay consistent.</p>
-        </div>
-        <CalendarDays size={52} className="welcome-icon" />
-      </div>
+      <PageHeader
+        eyebrow="Planner"
+        title="Study schedule"
+        description="Shape a weekly rhythm around your classes and deadlines."
+      />
 
-      <div className="stats">
-        <div className="stat-card">
-          <span className="stat-icon">
-            <CalendarDays size={24} />
-          </span>
-          <h2>{rows.length}</h2>
-          <p>Total Sessions</p>
-        </div>
-        <div className="stat-card">
-          <span className="stat-icon stat-done">
-            <CheckCircle size={24} />
-          </span>
-          <h2>{completedCount}</h2>
-          <p>Completed</p>
-        </div>
-        <div className="stat-card">
-          <span className="stat-icon stat-pending">
-            <Clock size={24} />
-          </span>
-          <h2>{rows.length - completedCount}</h2>
-          <p>Remaining</p>
-        </div>
-      </div>
-
-      <h2 className="heading">Add Study Session</h2>
-
-      <form className="inline-form" onSubmit={addSession}>
-        <input
-          type="text"
-          placeholder="Enter subject name"
-          value={newSubject}
-          onChange={(e) => setNewSubject(e.target.value)}
+      <div className="stat-grid">
+        <StatCard
+          icon={CalendarDays}
+          label="Total sessions"
+          value={rows.length}
         />
-        <select value={newDay} onChange={(e) => setNewDay(e.target.value)}>
-          {DAYS.map((day) => (
-            <option key={day} value={day}>
-              {day}
-            </option>
-          ))}
-        </select>
-        <input
-          type="text"
-          value={newTime}
-          onChange={(e) => setNewTime(e.target.value)}
-          placeholder="Enter time"
+        <StatCard
+          icon={CheckCircle}
+          label="Completed"
+          value={completedCount}
         />
-        {formError && <p className="auth-error">{formError}</p>}
-        <button type="submit" className="btn-primary">
-          <Plus size={17} /> Add Session
-        </button>
-      </form>
+        <StatCard
+          icon={Clock}
+          label="Remaining"
+          value={remaining}
+          tone={remaining > 0 ? "amber" : "plum"}
+        />
+      </div>
 
       {error && (
-        <p className="page-error">
-          <AlertCircle size={16} /> {error}
+        <p className="page-error" role="alert">
+          <AlertCircle size={16} aria-hidden="true" /> {error}
         </p>
       )}
 
-      <h2 className="heading">Weekly Timetable</h2>
+      <form className="form-panel" onSubmit={addSession}>
+        <div className="form-head">
+          <h2 className="panel-title">Plan a session</h2>
+          <p className="panel-sub">Pick a day and a slot you can actually keep.</p>
+        </div>
+
+        <div className="form-grid">
+          <div className="field field-wide">
+            <label htmlFor="session-subject">Subject</label>
+            <div className="input-wrap">
+              <input
+                id="session-subject"
+                type="text"
+                placeholder="e.g. Mathematics revision"
+                value={newSubject}
+                onChange={(e) => setNewSubject(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="field">
+            <label htmlFor="session-day">Day</label>
+            <div className="input-wrap">
+              <select
+                id="session-day"
+                value={newDay}
+                onChange={(e) => setNewDay(e.target.value)}
+              >
+                {DAYS.map((day) => (
+                  <option key={day} value={day}>
+                    {day}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="field">
+            <label htmlFor="session-time">Time slot</label>
+            <div className="input-wrap">
+              <input
+                id="session-time"
+                type="text"
+                placeholder="10:00 - 11:00"
+                value={newTime}
+                onChange={(e) => setNewTime(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+
+        {formError && (
+          <p className="form-error" role="alert">
+            <AlertCircle size={15} aria-hidden="true" /> {formError}
+          </p>
+        )}
+
+        <div className="form-actions">
+          <button type="submit" className="btn-primary">
+            <Plus size={16} aria-hidden="true" /> Add session
+          </button>
+        </div>
+      </form>
+
+      <div className="section-head">
+        <h2 className="section-title">Weekly timetable</h2>
+      </div>
 
       {loading ? (
         <div className="center-loading">
-          <Loader2 className="spin" size={34} />
+          <Loader2 className="spin" size={30} aria-hidden="true" />
+          <p>Loading your timetable…</p>
         </div>
-      ) : rows.length === 0 ? (
+      ) : grouped.length === 0 ? (
         <div className="empty-state">
-          <CalendarDays size={36} />
+          <span className="empty-icon" aria-hidden="true">
+            <CalendarDays size={24} />
+          </span>
           <h3>No study sessions yet</h3>
           <p>Add a session above to build your weekly timetable.</p>
         </div>
       ) : (
-        <div className="schedule-list">
-          {rows.map((session) => (
-            <div
-              className={`schedule-card ${session.completed ? "session-done" : ""}`}
-              key={session.id}
-            >
-              <button
-                className="complete-btn"
-                onClick={() => toggleComplete(session)}
-                title="Mark complete"
-                aria-label="Toggle complete"
-              >
-                {session.completed ? (
-                  <CheckCircle color="#16a34a" size={24} />
-                ) : (
-                  <Circle color="#2563eb" size={24} />
-                )}
-              </button>
+        <div className="timetable">
+          {grouped.map((group) => (
+            <section className="day-group" key={group.day}>
+              <header className="day-head">
+                <h3>{group.day}</h3>
+                <span>
+                  {group.items.length} session
+                  {group.items.length === 1 ? "" : "s"}
+                </span>
+              </header>
 
-              <div className="schedule-details">
-                <h3>{session.subject}</h3>
-                <p>
-                  <CalendarDays size={15} /> {session.day}
-                </p>
-                <p>
-                  <Clock size={15} /> {session.time_slot}
-                </p>
+              <div className="day-list">
+                {group.items.map((session) => (
+                  <article
+                    className={`session-card${
+                      session.completed ? " is-done" : ""
+                    }`}
+                    key={session.id}
+                  >
+                    <button
+                      type="button"
+                      className={`check-btn${
+                        session.completed ? " is-done" : ""
+                      }`}
+                      onClick={() => toggleComplete(session)}
+                      aria-pressed={session.completed}
+                      aria-label={
+                        session.completed
+                          ? `Mark ${session.subject} as not completed`
+                          : `Mark ${session.subject} as completed`
+                      }
+                    >
+                      {session.completed && (
+                        <Check size={15} strokeWidth={3} aria-hidden="true" />
+                      )}
+                    </button>
+
+                    <div className="session-info">
+                      <h4>{session.subject}</h4>
+                      <p>
+                        <Clock size={14} aria-hidden="true" />
+                        {session.time_slot || "Flexible"}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`status ${
+                        session.completed ? "done" : "pending"
+                      }`}
+                    >
+                      {session.completed ? "Completed" : "Pending"}
+                    </span>
+
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => remove(session.id)}
+                      aria-label={`Delete ${session.subject}`}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </article>
+                ))}
               </div>
-
-              <span
-                className={session.completed ? "schedule-done" : "schedule-pending"}
-              >
-                {session.completed ? "Completed" : "Pending"}
-              </span>
-
-              <button
-                className="delete-btn"
-                onClick={() => remove(session.id)}
-                title="Delete session"
-                aria-label="Delete session"
-              >
-                <Trash2 size={17} />
-              </button>
-            </div>
+            </section>
           ))}
         </div>
       )}
